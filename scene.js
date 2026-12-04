@@ -89,10 +89,13 @@ function loadFrame(index) {
 
 async function preloadSequence() {
   await loadFrame(0);
-  document.documentElement.dataset.heroReady = "true";
-  window.dispatchEvent(new Event("hero-ready"));
   await loadFrame(frameCount - 1);
-  if (stillPreview || motionPreference.matches) return;
+  // The preloader waits for this signal, so it is sent once every frame is loaded.
+  const announceReady = () => {
+    document.documentElement.dataset.heroReady = "true";
+    window.dispatchEvent(new Event("hero-ready"));
+  };
+  if (stillPreview || motionPreference.matches) { announceReady(); return; }
   // Load a sparse preview first, then fill the gaps with bounded concurrency.
   const order = [...Array.from({length: 25}, (_, i) => Math.round(i * (frameCount - 1) / 24)),
     ...Array.from({length: frameCount}, (_, i) => i)];
@@ -101,9 +104,7 @@ async function preloadSequence() {
     while (cursor < order.length) await loadFrame(order[cursor++]);
   }));
   sequenceReady = true;
-  document.documentElement.dataset.sequenceReady = "true";
-  // Do not pull back a visitor who already scrolled well past the opening while frames loaded.
-  if (window.scrollY > stage.clientHeight * .3) playbackLockSent = true;
+  announceReady();
   requestRender();
 }
 
@@ -503,7 +504,7 @@ function render(now) {
   // Separate thresholds avoid chatter near the beginning. Native page scrolling stays free.
   if (scrolled > 32) playbackTarget = 1;
   else if (scrolled < 8) playbackTarget = 0;
-  if (playbackTarget && sequenceReady && !playbackLockSent) {
+  if (playbackTarget && !playbackLockSent) {
     playbackLockSent=true;
     dispatchEvent(new Event("hero-playback-start"));
   }

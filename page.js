@@ -19,7 +19,9 @@ let pinned = false;
 // ---------- smooth scrolling ----------
 const lenis = window.Lenis ? new window.Lenis({ autoRaf: true, lerp: .1 }) : null;
 
-addEventListener("site-start-reset",()=>{if(lenis)lenis.scrollTo(0,{immediate:true,force:true});else scrollTo(0,0);});
+// Smooth scrolling stays stopped until the preloader is done.
+if (root.classList.contains("is-loading")) lenis?.stop();
+addEventListener("site-start-reset",()=>{if(lenis){lenis.start();lenis.scrollTo(0,{immediate:true,force:true});}else scrollTo(0,0);});
 
 // A gesture advances one completed scene; wheel momentum never queues another.
 let captionGate = null;
@@ -31,7 +33,7 @@ function releaseCaptionGate() {
   lenis?.start();
 }
 function lockHero() {
-  if (reduced.matches || heroReleased || captionGate || !root.dataset.sequenceReady) return;
+  if (reduced.matches || heroReleased || captionGate) return;
   const scene = document.querySelector(".scroll-track");
   scene.style.removeProperty("height");
   const top = scene.getBoundingClientRect().top + scrollY;
@@ -67,6 +69,8 @@ addEventListener("hero-caption-complete", () => {
   }
 });
 function advanceHero(direction, fresh, amount=90) {
+  // Input during the preloader is swallowed, so it cannot lock or skip the opening.
+  if (root.classList.contains("is-loading")) return true;
   const scene = document.querySelector(".scroll-track");
   if (scrollY < 8 && !captionGate) heroReleased=false;
   if (!captionGate && direction>0 && !heroReleased && !reduced.matches && scene.getBoundingClientRect().top>=-80 && scene.getBoundingClientRect().top<=0) lockHero();

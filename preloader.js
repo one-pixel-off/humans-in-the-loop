@@ -26,7 +26,7 @@ function finish() {
   removeEventListener('resize', resize);
   clearTimeout(safety);
 }
-const safety = setTimeout(finish, 9000);
+const safety = setTimeout(finish, 60000);
 Promise.all([document.fonts.ready, new Promise(resolve => {
   if (root.dataset.heroReady) resolve();
   else addEventListener('hero-ready', resolve, {once:true});
