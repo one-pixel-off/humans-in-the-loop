@@ -31,7 +31,7 @@ function releaseCaptionGate() {
   lenis?.start();
 }
 function lockHero() {
-  if (reduced.matches || heroReleased || captionGate) return;
+  if (reduced.matches || heroReleased || captionGate || !root.dataset.sequenceReady) return;
   const scene = document.querySelector(".scroll-track");
   scene.style.removeProperty("height");
   const top = scene.getBoundingClientRect().top + scrollY;

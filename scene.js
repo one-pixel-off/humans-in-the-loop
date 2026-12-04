@@ -16,7 +16,7 @@ const stillPreview = new URLSearchParams(location.search).get("hero") === "still
 const frameCount = stillPreview ? 1 : heroSequence.count;
 const sequenceFolder = `${heroSequence.folder}/matte`;
 const frames = new Array(frameCount);
-const fullFolder = `${heroSequence.folder}/full`;
+const fullFolder = `${heroSequence.folder}/full`; // 1440x806, lighter than full-hq
 const photoLayer = document.createElement("canvas");
 const photo = photoLayer.getContext("2d");
 const fullLayer = document.createElement("canvas");
@@ -82,7 +82,7 @@ function loadFrame(index) {
     background.onload = background.onerror = ready;
     const name = String(index + 1).padStart(4, "0") + ".webp";
     if (!stillPreview) background.src = `assets/${heroSequence.folder}/bg/${name}`;
-    image.src = stillPreview ? "assets/hero-still/start.webp" : `assets/${heroSequence.folder}/full-hq/${name}`;
+    image.src = stillPreview ? "assets/hero-still/start.webp" : `assets/${fullFolder}/${name}`;
     if (needsMatte) matte.src = stillPreview ? "assets/hero-still/start-matte.webp" : `assets/${sequenceFolder}/${name}`;
   });
 }
@@ -101,6 +101,9 @@ async function preloadSequence() {
     while (cursor < order.length) await loadFrame(order[cursor++]);
   }));
   sequenceReady = true;
+  document.documentElement.dataset.sequenceReady = "true";
+  // Do not pull back a visitor who already scrolled well past the opening while frames loaded.
+  if (window.scrollY > stage.clientHeight * .3) playbackLockSent = true;
   requestRender();
 }
 
@@ -500,7 +503,7 @@ function render(now) {
   // Separate thresholds avoid chatter near the beginning. Native page scrolling stays free.
   if (scrolled > 32) playbackTarget = 1;
   else if (scrolled < 8) playbackTarget = 0;
-  if (playbackTarget && !playbackLockSent) {
+  if (playbackTarget && sequenceReady && !playbackLockSent) {
     playbackLockSent=true;
     dispatchEvent(new Event("hero-playback-start"));
   }
