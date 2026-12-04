@@ -1,0 +1,80 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "../components/originkit";
+.scanner-live {pointer-events:none; aspect-ratio:1;}
+.scanner-live canvas {width:100%;height:100%;display:block;}
+html.is-pinned .step-art.scanner-live {width:calc(var(--r0) * 2);margin:calc(var(--r0) * -1) 0 0 calc(var(--r0) * -1);}
+.vapor-host {position:absolute;pointer-events:none;z-index:6;overflow:visible;}
+html.vapor-ready.is-pinned .step-title {opacity:0 !important;}
+html.vapor-ready .team-intro {visibility:hidden;}
+.vapor-preview {position:fixed;inset:0;background:#0c0c0d;display:grid;place-items:center;z-index:9999;}
+.vapor-preview > div {width:min(85vw,1000px);height:180px;}
+
+@source "./components/originkit";
+.scanner-live {border:0;overflow:hidden;border-radius:50%;}
+.glass-scan {display:none;pointer-events:none;}
+html.is-pinned .glass-scan {display:block;position:absolute;z-index:3;left:50%;top:50%;width:calc(var(--r0)*1.34);height:calc(var(--r0)*1.34);margin:calc(var(--r0)*-.67);border-radius:50%;opacity:0;transition:opacity .6s;}
+html.is-pinned .act.is-live .step.is-active .glass-scan {opacity:.55;}
+.glass-scan::before {content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg,transparent 320deg,#ffb5c209 340deg,#fff1ee40 359deg,transparent 360deg);animation:scan-sweep 9s linear infinite;}
+.glass-scan::after {content:"";position:absolute;inset:30%;border:1px solid #f7d4dc70;border-radius:50%;animation:scan-pulse 4s ease-out infinite;}
+@keyframes scan-sweep {to{transform:rotate(360deg)}}
+@keyframes scan-pulse {0%{transform:scale(.5);opacity:0}20%{opacity:.4}100%{transform:scale(2.5);opacity:0}}
+.armillary-preview {position:fixed;inset:0;z-index:9999;background:#000;}
+/* Distinct near and far light planes move toward the viewer with each station. */
+.act-depth {display:none;}
+html.is-pinned .act.has-spatial-light .act-dark {background:#0c0c0d;}
+html.is-pinned .has-spatial-light .act-depth {display:block;position:absolute;inset:0;overflow:hidden;perspective:800px;pointer-events:none;}
+.depth-plane {position:absolute;inset:-35%;transform-style:preserve-3d;will-change:transform;}
+.depth-plane-0 {background:radial-gradient(ellipse 22% 30% at 48% 45%,transparent 65%,rgba(var(--light-r,150),var(--light-g,12),var(--light-b,35),.12) 85%,transparent 100%);transform:translate3d(calc(var(--depth-travel,0)*-18px),0,calc(-300px + var(--depth-travel,0)*110px));filter:blur(25px);}
+.depth-plane-1 {background:radial-gradient(ellipse 43% 35% at 63% 72%,rgba(var(--light-r,150),var(--light-g,12),var(--light-b,35),.5),transparent 75%);transform:translate3d(calc(var(--depth-travel,0)*-35px),calc(var(--depth-travel,0)*25px),calc(-120px + var(--depth-travel,0)*160px)) rotate(calc(var(--depth-travel,0)*-5deg));filter:blur(35px);}
+.depth-plane-2 {background:radial-gradient(ellipse 18% 70% at 12% 45%,#e4c2c609,transparent 75%),radial-gradient(ellipse 12% 55% at 92% 50%,rgba(var(--light-r,150),var(--light-g,12),var(--light-b,35),.12),transparent 80%);transform:translate3d(calc(var(--depth-travel,0)*-70px),0,calc(50px + var(--depth-travel,0)*150px));filter:blur(20px);}
+@media(prefers-reduced-motion:reduce){.glass-scan::before,.glass-scan::after{animation:none}.depth-plane{transform:none;will-change:auto}}
+
+.step:not(.is-active) .glass-scan::before,.step:not(.is-active) .glass-scan::after {animation-play-state:paused;}
+
+/* Keep only diffuse light; the annular backdrop was too literal. */
+.depth-plane-0 {display:none;}
+.vapor-crisp {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;opacity:0;transition:opacity .12s linear;}
+.vapor-host > div {transition:opacity .12s linear;}
+.vapor-host.is-settled > div {opacity:0;}
+.vapor-host.is-settled .vapor-crisp {opacity:1;}
+
+/* The source component owns the reveal; the existing paragraph owns layout. */
+.paper-focus-text {display:block;}
+.paper-focus-ready:not(.is-focus-visible) .paper-focus-text {visibility:hidden;}
+.paper-star {display:block;position:absolute;width:96px;height:96px;left:50%;top:-118px;transform:translateX(-50%);pointer-events:none;}
+.paper-star canvas {display:block;width:100%!important;height:100%!important;}
+html:not(.is-pinned) .act-say.paper-focus-ready {position:relative;margin-top:120px;}
+@media(max-height:600px){.paper-star{width:80px;height:80px;top:-94px;}}
+
+.focus-preview {position:fixed;inset:0;z-index:9999;background:#101010;display:grid;place-items:center;text-align:center;padding:24px;}
+
+.barrier-icon {position:relative;flex:none;}
+.barrier-icon canvas {position:absolute;inset:0;width:100%!important;height:100%!important;pointer-events:none;}
+.barrier-icon.has-metal-icon > img {visibility:hidden;}
+
+/* A restrained coloured halo behind polished metal, with no opaque badge background. */
+.barrier-icon[data-metal-icon] {isolation:isolate;--halo-rgb:255,30,60;}
+.barrier-icon[data-metal-icon="roi"] {--halo-rgb:255,30,60;}
+.barrier-icon[data-metal-icon="begin"] {--halo-rgb:255,30,60;}
+.barrier-icon.has-metal-icon::before {content:"";position:absolute;inset:3px -7px -5px;border-radius:50%;background:radial-gradient(ellipse,rgba(var(--halo-rgb),.17) 0%,rgba(var(--halo-rgb),.065) 34%,rgba(var(--halo-rgb),0) 72%);filter:blur(5px);opacity:var(--metal-halo,.75);z-index:-1;pointer-events:none;}
+
+.paper-orbit {position:absolute;left:-32px;top:-80px;width:calc(100% + 64px);height:calc(100% + 160px);overflow:visible;pointer-events:none;opacity:0;z-index:0;}
+.paper-focus-text {position:relative;z-index:1;}
+
+ .paper-orbit-caption {position:absolute;bottom:max(30px,env(safe-area-inset-bottom));left:24px;right:24px;text-align:center;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;font-weight:400;line-height:1.5;letter-spacing:0;color:var(--ink);visibility:hidden;transform:translateY(6px);transition:transform .8s cubic-bezier(.22,1,.36,1);pointer-events:none;}
+.paper-orbit-caption.is-visible {visibility:visible;transform:translateY(0);}
+html:not(.is-pinned) .act-paper {position:relative;}
+@media(prefers-reduced-motion:reduce){.paper-orbit-caption{transition:none;transform:none;}}
+
+/* Lead with the floating loop, then let the statement come into focus. */
+.paper-focus-ready .paper-star {opacity:0;transform:translate(-50%,24px);}
+.paper-focus-ready.is-focus-visible .paper-star {animation:paper-loop-enter .65s .08s cubic-bezier(.22,1,.36,1) both;}
+@keyframes paper-loop-enter {
+  from {opacity:0;transform:translate(-50%,24px);}
+  to {opacity:1;transform:translate(-50%,0);}
+}
+@media(prefers-reduced-motion:reduce){
+  .paper-focus-ready.is-focus-visible .paper-star {animation:none;opacity:1;transform:translateX(-50%);}
+}

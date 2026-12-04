@@ -1,0 +1,10 @@
+.originkit/
+
+node_modules/
+.env
+.env.*
+
+snapshots/
+output/
+.DS_Store
+*.log
